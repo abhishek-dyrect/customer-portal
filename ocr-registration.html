@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dyrect — Register Your Product</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ── Design tokens ── */
+    :root {
+      --brand: #2437F6;
+      --brand-rgb: 36, 55, 246;
+      --fg-1: #0f172a;
+      --fg-2: #64748b;
+      --fg-3: #94a3b8;
+      --border: #e2e8f0;
+      --surface: #f8fafc;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --warning-bg: #fffdf0;
+      --warning-border: #fde68a;
+      --r-card: 16px;
+      --r-input: 8px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { font-family: 'IBM Plex Sans', system-ui, sans-serif; color: var(--fg-1); background: #fff; -webkit-font-smoothing: antialiased; }
+    .font-sora { font-family: 'Sora', system-ui, sans-serif; letter-spacing: -0.02em; }
+
+    /* App shell */
+    .app-stage { min-height: 100vh; width: 100%; background: #fff; display: flex; flex-direction: column; align-items: center; padding: 40px 20px 20px; }
+    .shell { width: 100%; max-width: 780px; background: var(--surface); border-radius: 20px; border: 1px solid var(--border); overflow: hidden; position: relative; }
+    .shell-close { width: 32px; height: 32px; border-radius: 50%; background: var(--fg-1); color: #fff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; }
+    .progress-rail { height: 8px; background: #e2e8f0; margin: 0; }
+    .progress-fill { height: 100%; background: var(--brand); transition: width 0.5s cubic-bezier(.6,.2,.2,1); }
+
+    /* Card body */
+    .shell-body { padding: 28px 40px 32px; }
+    .shell-title { font-size: 28px; font-weight: 700; color: var(--fg-1); margin: 0 0 8px; letter-spacing: -0.02em; }
+    .shell-sub { font-size: 14px; color: var(--fg-2); margin: 0 0 24px; line-height: 1.5; }
+    .inner-card { background: #fff; border-radius: var(--r-card); padding: 32px; border: 1px solid var(--border); }
+
+    /* Context strip */
+    .ctx-strip { padding: 11px 40px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: #fff; display: flex; align-items: center; gap: 12px; }
+    .ctx-img { width: 32px; height: 32px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--fg-3); }
+    .ctx-img svg { width: 18px; height: 18px; }
+    .ctx-name { font-size: 13px; font-weight: 600; color: var(--fg-1); line-height: 1.2; }
+    .ctx-meta { font-size: 11px; font-family: 'Sora'; letter-spacing: -0.02em; color: var(--fg-3); margin-top: 2px; }
+    .ctx-change { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--brand); cursor: pointer; background: none; border: none; padding: 6px 10px; border-radius: 999px; }
+    .ctx-change:hover { background: rgba(36,55,246,0.06); }
+
+    /* Buttons */
+    .next-btn { display: inline-flex; align-items: center; gap: 10px; padding: 7px 7px 7px 22px; background: var(--brand); color: #fff; border: none; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; transition: filter 0.15s, transform 0.05s; }
+    .next-btn:hover:not(:disabled) { filter: brightness(1.05); }
+    .next-btn:active:not(:disabled) { transform: translateY(1px); }
+    .next-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .next-btn .arr { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center; }
+    .ghost-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; background: transparent; color: var(--fg-1); border: 1px solid var(--border); border-radius: 999px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; }
+    .ghost-btn:hover { background: var(--surface); }
+    .text-link { background: none; border: none; color: var(--fg-3); font-size: 13px; cursor: pointer; font-family: inherit; padding: 0; }
+    .text-link:hover { color: var(--fg-2); }
+    .brand-link { background: none; border: none; color: var(--brand); font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; padding: 0; }
+    .brand-link:hover { text-decoration: underline; }
+    .row-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .back-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--fg-2); }
+    .back-btn:hover { background: var(--surface); color: var(--fg-1); }
+
+    /* Inputs */
+    .input { width: 100%; height: 48px; padding: 0 16px; border-radius: var(--r-input); border: 1px solid var(--border); font-family: inherit; font-size: 14px; color: var(--fg-1); background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+    .input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(36,55,246,0.10); }
+    .input::placeholder { color: var(--fg-3); }
+    .input.amber { background: var(--warning-bg); border-color: var(--warning-border); }
+    .input.data { font-family: 'Sora'; letter-spacing: -0.02em; }
+    .field-label { font-size: 13px; font-weight: 500; color: var(--fg-1); margin-bottom: 8px; display: block; }
+    .field-label .req { color: #ef4444; margin-left: 2px; }
+    .field-hint { font-size: 11px; color: var(--fg-3); margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+    .field-error { font-size: 12px; color: #dc2626; margin-top: 6px; display: flex; align-items: center; gap: 6px; }
+    .field-success { font-size: 12px; color: var(--success); margin-top: 6px; display: flex; align-items: center; gap: 6px; font-weight: 500; }
+    .field-group { margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } .shell-body { padding: 24px 20px; } .ctx-strip { padding: 10px 20px; } .inner-card { padding: 20px; } }
+
+    /* Compact inputs (Step 1 & 2 in form-app) */
+    .input-sm { width: 100%; height: 40px; padding: 0 14px; border-radius: var(--r-input); border: 1px solid var(--border); font-family: inherit; font-size: 13px; color: var(--fg-1); background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+    .input-sm:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(var(--brand-rgb), 0.10); }
+    .input-sm::placeholder { color: var(--fg-3); }
+    .input-sm.data { font-family: 'Sora'; letter-spacing: -0.02em; }
+    .field-group-sm { margin-bottom: 14px; }
+    .field-label-sm { font-size: 12px; font-weight: 500; color: var(--fg-1); margin-bottom: 6px; display: block; }
+    .field-label-sm .req { color: #ef4444; margin-left: 2px; }
+
+    /* Powered by */
+    .poweredby { display: flex; align-items: center; gap: 6px; justify-content: center; font-size: 12px; color: var(--fg-3); margin-top: 16px; }
+    .poweredby b { color: var(--brand); letter-spacing: -0.02em; font-weight: 700; font-family: 'Sora'; }
+
+    /* Large dropzone (Step 0) */
+    .upload-zone-lg { border: 2px dashed #d1d9e6; border-radius: var(--r-card); background: var(--surface); min-height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: border-color 0.2s, background 0.2s; padding: 40px 32px; text-align: center; }
+    .upload-zone-lg:hover, .upload-zone-lg.drag { border-color: var(--brand); background: rgba(var(--brand-rgb), 0.02); }
+
+    /* Standard dropzone (modals) */
+    .dropzone { border: 2px dashed var(--border); border-radius: var(--r-card); background: var(--surface); height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.1s; text-align: center; padding: 24px; }
+    .dropzone:hover, .dropzone.drag { border-color: var(--brand); background: rgba(36,55,246,0.04); }
+    .dropzone.drag { transform: scale(1.005); }
+    .dropzone .ico { width: 56px; height: 56px; border-radius: 50%; background: #fff; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--fg-3); margin-bottom: 4px; }
+    .dropzone .label-main { font-size: 14px; color: var(--fg-2); font-weight: 500; }
+    .dropzone .label-main b { color: var(--fg-1); font-weight: 600; }
+    .dropzone .label-hint { font-size: 12px; color: var(--fg-3); font-family: 'Sora'; }
+
+    /* Processing */
+    .processing-wrap { display: flex; flex-direction: column; align-items: center; padding: 24px 0 4px; animation: fadeIn 0.3s ease-out; }
+    .doc-card { position: relative; width: 100px; height: 124px; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 16px 12px; display: flex; flex-direction: column; gap: 9px; overflow: hidden; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(15,23,42,0.06); }
+    .doc-line { height: 5px; border-radius: 4px; background: var(--border); }
+    .doc-line.w60 { width: 60%; } .doc-line.w85 { width: 85%; } .doc-line.w45 { width: 45%; } .doc-line.w70 { width: 70%; } .doc-line.w50 { width: 50%; }
+    .doc-corner { position: absolute; top: 0; right: 0; width: 18px; height: 18px; background: linear-gradient(225deg, var(--border) 50%, transparent 50%); }
+    .doc-scan { position: absolute; left: 0; right: 0; height: 3px; background: linear-gradient(to right, transparent, var(--brand) 20%, var(--brand) 80%, transparent); box-shadow: 0 0 12px rgba(36,55,246,0.6), 0 0 4px rgba(36,55,246,0.8); animation: scan 1.8s ease-in-out infinite; }
+    @keyframes scan { 0% { top: 8px; opacity: 0.4; } 50% { top: calc(100% - 12px); opacity: 1; } 100% { top: 8px; opacity: 0.4; } }
+    .steps-card { width: 100%; max-width: 380px; border: 1px solid var(--border); border-radius: var(--r-card); background: #fff; padding: 4px 20px; }
+    .step-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .step-row:last-child { border-bottom: none; }
+    .step-icon { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .step-icon.idle { border: 1.5px solid var(--border); background: transparent; }
+    .step-icon.active { background: var(--fg-1); animation: pulse 1.2s ease-in-out infinite; }
+    .step-icon.active::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+    .step-icon.done { background: var(--success); color: #fff; }
+    .step-row.idle { color: var(--fg-3); } .step-row.active { color: var(--fg-1); font-weight: 500; } .step-row.done { color: var(--success); }
+    @keyframes pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(15,23,42,0.3); } 50% { transform: scale(1.06); box-shadow: 0 0 0 6px rgba(15,23,42,0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Product card */
+    .product-card { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--r-card); background: #fff; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .product-card.selectable:hover { border-color: var(--fg-2); }
+    .product-card.selected { border: 2px solid var(--brand); background: rgba(36,55,246,0.025); padding: 17px 19px; }
+    .prod-img { width: 56px; height: 56px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; color: var(--fg-3); }
+    .prod-img.lg { width: 64px; height: 64px; }
+    .prod-info { flex: 1; min-width: 0; }
+    .prod-name { font-size: 15px; font-weight: 600; color: var(--fg-1); line-height: 1.3; margin-bottom: 4px; }
+    .prod-meta { font-size: 12px; font-family: 'Sora'; letter-spacing: -0.02em; color: var(--fg-3); }
+    .prod-warranty { font-size: 12px; color: var(--fg-2); margin-top: 2px; }
+    .radio-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: border-color 0.15s; }
+    .product-card.selected .radio-dot { border-color: var(--brand); background: var(--brand); }
+    .product-card.selected .radio-dot::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+
+    /* OCR field */
+    .ocr-field { border: 1px solid var(--border); border-radius: var(--r-input); padding: 10px 14px; background: #fff; }
+    .ocr-field:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(36,55,246,0.10); }
+    .ocr-field.amber { background: var(--warning-bg); border-color: var(--warning-border); }
+    .ocr-field .lbl { font-size: 10px; font-weight: 500; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .ocr-field input { width: 100%; border: none; background: transparent; outline: none; font-size: 14px; color: var(--fg-1); font-family: 'Sora'; letter-spacing: -0.02em; padding: 0; }
+    .ocr-field input.text { font-family: inherit; letter-spacing: 0; }
+    .ocr-field input::placeholder { color: var(--fg-3); font-style: italic; }
+
+    /* Banner */
+    .banner { display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; background: rgba(36,55,246,0.04); border: 1.5px solid var(--brand); border-radius: var(--r-card); margin-bottom: 20px; }
+    .banner .ico { color: var(--brand); flex-shrink: 0; margin-top: 1px; }
+    .banner .text { flex: 1; font-size: 13px; color: var(--fg-1); line-height: 1.5; }
+    .banner .action { color: var(--brand); font-size: 13px; font-weight: 500; cursor: pointer; background: none; border: none; padding: 0; white-space: nowrap; }
+
+    /* Search */
+    .search-wrap { position: relative; }
+    .search-results { margin-top: 8px; border: 1px solid var(--border); border-radius: var(--r-input); background: #fff; max-height: 240px; overflow-y: auto; }
+    .search-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid var(--border); transition: background 0.1s; }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover, .search-item.active { background: var(--surface); }
+    .search-item .nm { font-size: 14px; color: var(--fg-1); font-weight: 500; }
+    .search-item .sku { font-size: 12px; font-family: 'Sora'; letter-spacing: -0.02em; color: var(--fg-3); margin-top: 2px; }
+
+    /* Serial */
+    .serial-input-wrap { display: flex; align-items: stretch; }
+    .serial-input-wrap .input-sm { flex: 1; border-radius: var(--r-input) 0 0 var(--r-input); border-right: none; font-family: 'Sora'; letter-spacing: -0.02em; }
+    .serial-icon-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 0 var(--r-input) var(--r-input) 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--fg-2); transition: background 0.15s, color 0.15s; }
+    .serial-icon-btn:hover { background: var(--border); color: var(--fg-1); }
+    .serial-field-host { position: relative; }
+    .verify-btn { background: transparent; border: none; color: var(--brand); font-weight: 500; font-size: 13px; cursor: pointer; padding: 8px 12px; font-family: inherit; }
+    .verify-btn:hover { text-decoration: underline; }
+
+    /* OCR Modal overlay */
+    .ocr-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 60; animation: overlayIn 0.2s ease-out; padding: 20px; }
+    @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+    .ocr-modal { width: 100%; max-width: 520px; max-height: 88vh; background: #fff; border-radius: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); display: flex; flex-direction: column; overflow: hidden; animation: modalIn 0.28s cubic-bezier(.2,.7,.2,1); }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .ocr-modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 28px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .ocr-modal-eyebrow { font-size: 11px; font-weight: 600; color: var(--brand); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+    .ocr-modal-title { font-size: 18px; font-weight: 700; color: var(--fg-1); margin: 0; letter-spacing: -0.01em; }
+    .ocr-modal-body { padding: 24px 28px 28px; overflow-y: auto; flex: 1; }
+    @media (max-width: 640px) { .ocr-overlay { align-items: flex-end; padding: 0; } .ocr-modal { max-width: 100%; max-height: 90vh; border-radius: 20px 20px 0 0; animation: sheetIn 0.3s cubic-bezier(.2,.7,.2,1); } @keyframes sheetIn { from { transform: translateY(100%); } to { transform: translateY(0); } } }
+
+    /* OTP modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.45); display: flex; align-items: center; justify-content: center; z-index: 50; animation: overlayIn 0.2s ease-out; }
+    .modal { width: 420px; max-width: calc(100vw - 32px); background: #fff; border-radius: 20px; padding: 32px; box-shadow: 0 20px 60px rgba(0,0,0,0.18); position: relative; animation: modalIn 0.25s cubic-bezier(.2,.7,.2,1); }
+    .modal-close { position: absolute; top: 20px; right: 20px; width: 28px; height: 28px; border-radius: 50%; background: var(--fg-1); color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .otp-slots { display: flex; gap: 8px; margin: 18px 0 10px; }
+    .otp-slot { width: 48px; height: 56px; border: 1.5px solid var(--border); border-radius: var(--r-input); text-align: center; font-size: 22px; font-family: 'Sora'; letter-spacing: -0.02em; font-weight: 500; color: var(--fg-1); background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+    .otp-slot:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(36,55,246,0.12); }
+    .otp-slot.filled { border-color: var(--fg-1); }
+    .otp-slot.error { border-color: #dc2626; animation: shake 0.4s ease-in-out; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+
+    /* Phone */
+    .phone-row { display: flex; gap: 0; align-items: stretch; }
+    .phone-country { display: flex; align-items: center; gap: 6px; padding: 0 12px; height: 40px; border: 1px solid var(--border); border-right: none; border-radius: var(--r-input) 0 0 var(--r-input); background: var(--surface); font-size: 13px; color: var(--fg-1); font-family: 'Sora'; letter-spacing: -0.02em; cursor: pointer; }
+    .phone-row .input-sm { border-radius: 0 var(--r-input) var(--r-input) 0; flex: 1; }
+
+    /* Thank you */
+    .thankyou { text-align: center; padding: 24px 12px 12px; }
+    .thankyou .icon-circle { width: 76px; height: 76px; border-radius: 50%; background: var(--success-bg); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: var(--success); animation: pop 0.5s cubic-bezier(.2,.8,.2,1.2); }
+    @keyframes pop { 0% { transform: scale(0); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    .thankyou h2 { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
+    .thankyou p { font-size: 14px; color: var(--fg-2); margin: 0 auto 24px; max-width: 440px; line-height: 1.55; }
+    .thankyou .pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: var(--success-bg); color: var(--success); border-radius: 999px; font-size: 13px; font-weight: 500; margin-top: 12px; }
+
+    /* Fail */
+    .fail-state { text-align: center; padding: 20px 0; }
+    .fail-state .icon { color: var(--fg-3); margin-bottom: 12px; }
+    .fail-state h3 { font-size: 17px; font-weight: 600; color: var(--fg-1); margin: 0 0 6px; }
+    .fail-state p { font-size: 14px; color: var(--fg-2); margin: 0 auto 22px; max-width: 360px; }
+    .fail-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* Misc */
+    .section-title { font-size: 12px; font-weight: 600; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.08em; margin: 4px 0 12px; }
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+    /* Prefill flash */
+    @keyframes prefillFlash { 0% { background: rgba(var(--brand-rgb), 0.12); border-color: var(--brand); } 60% { background: rgba(var(--brand-rgb), 0.06); border-color: var(--brand); } 100% { background: #fff; border-color: var(--border); } }
+    .prefill-flash { animation: prefillFlash 1.6s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script type="text/babel">
+    // ════════════════════════════════════════════════════════════════
+    // TWEAKS PANEL
+    // ════════════════════════════════════════════════════════════════
+    const __TWEAKS_STYLE = `
+      .twk-panel{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:280px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;transform:scale(var(--dc-inv-zoom,1));transform-origin:bottom right;background:rgba(250,249,247,.78);color:#29261b;-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:.5px solid rgba(255,255,255,.6);border-radius:14px;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 12px 40px rgba(0,0,0,.18);font:11.5px/1.4 ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden}
+      .twk-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 10px 14px;cursor:move;user-select:none}
+      .twk-hd b{font-size:12px;font-weight:600;letter-spacing:.01em}
+      .twk-x{appearance:none;border:0;background:transparent;color:rgba(41,38,27,.55);width:22px;height:22px;border-radius:6px;cursor:default;font-size:13px;line-height:1}
+      .twk-x:hover{background:rgba(0,0,0,.06);color:#29261b}
+      .twk-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overflow-x:hidden;min-height:0}
+      .twk-sect{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(41,38,27,.45);padding:10px 0 0}
+      .twk-sect:first-child{padding-top:0}
+      .twk-field{appearance:none;box-sizing:border-box;width:100%;min-width:0;height:26px;padding:0 8px;border:.5px solid rgba(0,0,0,.1);border-radius:7px;background:rgba(255,255,255,.6);color:inherit;font:inherit;outline:none}
+      .twk-field:focus{border-color:rgba(0,0,0,.25);background:rgba(255,255,255,.85)}
+      select.twk-field{padding-right:22px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='rgba(0,0,0,.5)' d='M0 0h10L5 6z'/></svg>");background-repeat:no-repeat;background-position:right 8px center}
+      .twk-row{display:flex;flex-direction:column;gap:5px}
+      .twk-row-h{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+      .twk-lbl{display:flex;justify-content:space-between;align-items:baseline;color:rgba(41,38,27,.72)}
+      .twk-lbl>span:first-child{font-weight:500}
+      .twk-seg{position:relative;display:flex;padding:2px;border-radius:8px;background:rgba(0,0,0,.06);user-select:none}
+      .twk-seg-thumb{position:absolute;top:2px;bottom:2px;border-radius:6px;background:rgba(255,255,255,.9);box-shadow:0 1px 2px rgba(0,0,0,.12);transition:left .15s cubic-bezier(.3,.7,.4,1),width .15s}
+      .twk-seg button{appearance:none;position:relative;z-index:1;flex:1;border:0;background:transparent;color:inherit;font:inherit;font-weight:500;min-height:22px;border-radius:6px;cursor:default;padding:4px 6px;line-height:1.2;overflow-wrap:anywhere}
+      .twk-toggle{position:relative;width:32px;height:18px;border:0;border-radius:999px;background:rgba(0,0,0,.15);transition:background .15s;cursor:default;padding:0}
+      .twk-toggle[data-on="1"]{background:#34c759}
+      .twk-toggle i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+      .twk-toggle[data-on="1"] i{transform:translateX(14px)}
+      .twk-chips{display:flex;gap:6px}
+      .twk-chip{position:relative;appearance:none;flex:1;min-width:0;height:46px;padding:0;border:0;border-radius:6px;overflow:hidden;cursor:default;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06);transition:transform .12s,box-shadow .12s}
+      .twk-chip:hover{transform:translateY(-1px);box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.12)}
+      .twk-chip[data-on="1"]{box-shadow:0 0 0 1.5px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.15)}
+      .twk-chip svg{position:absolute;top:6px;left:6px;width:13px;height:13px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+    `;
+
+    function useTweaks(defaults) {
+      const [values, setValues] = React.useState(defaults);
+      const setTweak = React.useCallback((keyOrEdits, val) => {
+        const edits = typeof keyOrEdits === 'object' && keyOrEdits !== null ? keyOrEdits : { [keyOrEdits]: val };
+        setValues((prev) => ({ ...prev, ...edits }));
+      }, []);
+      return [values, setTweak];
+    }
+
+    function TweaksPanel({ title = 'Tweaks', children }) {
+      const [open, setOpen] = React.useState(true);
+      const dragRef = React.useRef(null);
+      const offsetRef = React.useRef({ x: 16, y: 16 });
+
+      React.useEffect(() => {
+        const onMsg = (e) => {
+          const t = e?.data?.type;
+          if (t === '__activate_edit_mode') setOpen(true);
+          else if (t === '__deactivate_edit_mode') setOpen(false);
+        };
+        window.addEventListener('message', onMsg);
+        return () => window.removeEventListener('message', onMsg);
+      }, []);
+
+      const onDragStart = (e) => {
+        const panel = dragRef.current;
+        if (!panel) return;
+        const r = panel.getBoundingClientRect();
+        const sx = e.clientX, sy = e.clientY;
+        const startRight = window.innerWidth - r.right;
+        const startBottom = window.innerHeight - r.bottom;
+        const move = (ev) => {
+          offsetRef.current = { x: startRight - (ev.clientX - sx), y: startBottom - (ev.clientY - sy) };
+          panel.style.right = Math.max(16, offsetRef.current.x) + 'px';
+          panel.style.bottom = Math.max(16, offsetRef.current.y) + 'px';
+        };
+        const up = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', up);
+      };
+
+      if (!open) return (
+        <button onClick={() => setOpen(true)} style={{ position:'fixed', right:16, bottom:16, zIndex:2147483646, background:'rgba(250,249,247,.9)', border:'.5px solid rgba(0,0,0,.12)', borderRadius:10, padding:'6px 12px', font:'11.5px/1.4 ui-sans-serif,system-ui,sans-serif', cursor:'default', boxShadow:'0 2px 8px rgba(0,0,0,.12)', color:'#29261b', fontWeight:600 }}>⚙ {title}</button>
+      );
+
+      return (
+        <>
+          <style>{__TWEAKS_STYLE}</style>
+          <div ref={dragRef} className="twk-panel" style={{ right: offsetRef.current.x, bottom: offsetRef.current.y }}>
+            <div className="twk-hd" onMouseDown={onDragStart}>
+              <b>{title}</b>
+              <button className="twk-x" onMouseDown={(e) => e.stopPropagation()} onClick={() => setOpen(false)}>✕</button>
+            </div>
+            <div className="twk-body">{children}</div>
+          </div>
+        </>
+      );
+    }
+
+    function TweakSection({ label, children }) {
+      return <><div className="twk-sect">{label}</div>{children}</>;
+    }
+
+    function TweakRow({ label, children }) {
+      return <div className="twk-row"><div className="twk-lbl"><span>{label}</span></div>{children}</div>;
+    }
+
+    function TweakSelect({ label, value, options, onChange }) {
+      return (
+        <TweakRow label={label}>
+          <select className="twk-field" value={value} onChange={(e) => onChange(e.target.value)}>
+            {options.map((o) => {
+              const v = typeof o === 'object' ? o.value : o;
+              const l = typeof o === 'object' ? o.label : o;
+              return <option key={v} value={v}>{l}</option>;
+            })}
+          </select>
+        </TweakRow>
+      );
+    }
+
+    function TweakRadio({ label, value, options, onChange }) {
+      const opts = options.map((o) => (typeof o === 'object' ? o : { value: o, label: o }));
+      const idx = Math.max(0, opts.findIndex((o) => o.value === value));
+      const n = opts.length;
+      const trackRef = React.useRef(null);
+      const [dragging, setDragging] = React.useState(false);
+      const valueRef = React.useRef(value);
+      valueRef.current = value;
+
+      const segAt = (clientX) => {
+        const r = trackRef.current.getBoundingClientRect();
+        const i = Math.floor(((clientX - r.left - 2) / (r.width - 4)) * n);
+        return opts[Math.max(0, Math.min(n - 1, i))].value;
+      };
+
+      const onPointerDown = (e) => {
+        setDragging(true);
+        const v0 = segAt(e.clientX);
+        if (v0 !== valueRef.current) onChange(v0);
+        const move = (ev) => { if (trackRef.current) { const v = segAt(ev.clientX); if (v !== valueRef.current) onChange(v); } };
+        const up = () => { setDragging(false); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+      };
+
+      return (
+        <TweakRow label={label}>
+          <div ref={trackRef} role="radiogroup" onPointerDown={onPointerDown} className={dragging ? 'twk-seg dragging' : 'twk-seg'}>
+            <div className="twk-seg-thumb" style={{ left: `calc(2px + ${idx} * (100% - 4px) / ${n})`, width: `calc((100% - 4px) / ${n})` }} />
+            {opts.map((o) => <button key={o.value} type="button" role="radio" aria-checked={o.value === value}>{o.label}</button>)}
+          </div>
+        </TweakRow>
+      );
+    }
+
+    function __twkIsLight(hex) {
+      const h = String(hex).replace('#', '');
+      const x = h.length === 3 ? h.replace(/./g, (c) => c + c) : h.padEnd(6, '0');
+      const n = parseInt(x.slice(0, 6), 16);
+      if (Number.isNaN(n)) return true;
+      const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      return r * 299 + g * 587 + b * 114 > 148000;
+    }
+
+    function TweakColor({ label, value, options, onChange }) {
+      const key = (o) => String(JSON.stringify(o)).toLowerCase();
+      const cur = key(value);
+      return (
+        <TweakRow label={label}>
+          <div className="twk-chips" role="radiogroup">
+            {options.map((o, i) => {
+              const colors = Array.isArray(o) ? o : [o];
+              const [hero] = colors;
+              const on = key(o) === cur;
+              return (
+                <button key={i} type="button" className="twk-chip" role="radio" data-on={on ? '1' : '0'} style={{ background: hero }} onClick={() => onChange(o)}>
+                  {on && <svg viewBox="0 0 14 14"><path d="M3 7.2 5.8 10 11 4.2" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" stroke={__twkIsLight(hero) ? 'rgba(0,0,0,.78)' : '#fff'} /></svg>}
+                </button>
+              );
+            })}
+          </div>
+        </TweakRow>
+      );
+    }
+
+    Object.assign(window, { useTweaks, TweaksPanel, TweakSection, TweakRow, TweakSelect, TweakRadio, TweakColor });
+
+    // ════════════════════════════════════════════════════════════════
+    // DATA
+    // ════════════════════════════════════════════════════════════════
+    const PRODUCT_CATALOG = [
+      { productId: "p-dpjwab-01", productName: "Dottore Pro Jersey — Women Acquamarina", sku: "DPJWAB-01", warrantyDuration: "1 Year", emoji: "🚴‍♀️", color: "#9bd9c8" },
+      { productId: "p-orca-65",   productName: "Orca Endurance Bib Shorts",              sku: "ORCA-65-M", warrantyDuration: "1 Year", emoji: "🩳",      color: "#1b1b1b" },
+      { productId: "p-helio-22",  productName: "Helio Aero Helmet",                      sku: "HEL-AERO-22", warrantyDuration: "2 Years", emoji: "🪖",   color: "#d4cfc1" },
+      { productId: "p-ridge-shoe",productName: "Ridge Road Shoes — Carbon",              sku: "RDG-CRB-42", warrantyDuration: "1 Year", emoji: "👟",    color: "#0f172a" },
+      { productId: "p-velo-glove",productName: "Velomatic Race Glove",                   sku: "VLM-GLV-M", warrantyDuration: "6 Months", emoji: "🧤",   color: "#cdd5e0" },
+      { productId: "p-thermo-jkt",productName: "Thermo Winter Jacket",                   sku: "THM-WJK-L", warrantyDuration: "2 Years", emoji: "🧥",    color: "#3b82f6" },
+    ];
+
+    const OCR_PRESETS = {
+      full: {
+        confidence: "full",
+        products: [{ matched: true, productId: "p-dpjwab-01", productName: "Dottore Pro Jersey — Women Acquamarina", sku: "DPJWAB-01", warrantyDuration: "1 Year" }],
+        fields: {
+          serialNumber:  { value: "SN-DP24A8X91",              confidence: 0.97 },
+          purchaseDate:  { value: "2026-04-18",                 confidence: 0.94 },
+          purchasePrice: { value: "₹8,999",                    confidence: 0.91 },
+          dealerName:    { value: "QuickGadgets Store, Bengaluru", confidence: 0.95 },
+          invoiceNumber: { value: "INV-2026-04-0214",           confidence: 0.99 },
+          buyerName:     { value: "Abhishek Agrawal",           confidence: 0.88 },
+          email:         { value: "abhishek@dyrect.co",         confidence: 0.83 },
+          phone:         { value: "+91 98201 12233",            confidence: 0.78 },
+        },
+      },
+      partial: {
+        confidence: "partial",
+        products: [{ matched: true, productId: "p-dpjwab-01", productName: "Dottore Pro Jersey — Women Acquamarina", sku: "DPJWAB-01", warrantyDuration: "1 Year" }],
+        fields: {
+          serialNumber:  { value: "",               confidence: 0.31 },
+          purchaseDate:  { value: "2026-04-18",     confidence: 0.86 },
+          purchasePrice: { value: "₹8,999",         confidence: 0.81 },
+          dealerName:    { value: "QuickGadgets Store", confidence: 0.62 },
+          invoiceNumber: { value: "INV-2026-04-0214", confidence: 0.97 },
+          buyerName:     { value: "Abhishek Agrawal", confidence: 0.58 },
+          email:         { value: "",               confidence: 0.2 },
+          phone:         { value: "",               confidence: 0.1 },
+        },
+      },
+      multi: {
+        confidence: "full",
+        products: [
+          { matched: true, productId: "p-dpjwab-01", productName: "Dottore Pro Jersey — Women Acquamarina", sku: "DPJWAB-01", warrantyDuration: "1 Year" },
+          { matched: true, productId: "p-orca-65",   productName: "Orca Endurance Bib Shorts",              sku: "ORCA-65-M", warrantyDuration: "1 Year" },
+          { matched: true, productId: "p-helio-22",  productName: "Helio Aero Helmet",                      sku: "HEL-AERO-22", warrantyDuration: "2 Years" },
+        ],
+        fields: {
+          serialNumber:  { value: "",               confidence: 0 },
+          purchaseDate:  { value: "2026-04-18",     confidence: 0.94 },
+          purchasePrice: { value: "₹24,510",        confidence: 0.91 },
+          dealerName:    { value: "QuickGadgets Store, Bengaluru", confidence: 0.95 },
+          invoiceNumber: { value: "INV-2026-04-0214", confidence: 0.99 },
+          buyerName:     { value: "Abhishek Agrawal", confidence: 0.88 },
+          email:         { value: "abhishek@dyrect.co", confidence: 0.83 },
+          phone:         { value: "+91 98201 12233", confidence: 0.78 },
+        },
+      },
+      nomatch: {
+        confidence: "partial",
+        products: [{ matched: false }],
+        fields: {
+          serialNumber:  { value: "",               confidence: 0 },
+          purchaseDate:  { value: "2026-04-18",     confidence: 0.94 },
+          purchasePrice: { value: "₹8,999",         confidence: 0.91 },
+          dealerName:    { value: "QuickGadgets Store", confidence: 0.85 },
+          invoiceNumber: { value: "INV-2026-04-0214", confidence: 0.99 },
+          buyerName:     { value: "Abhishek Agrawal", confidence: 0.88 },
+          email:         { value: "",               confidence: 0 },
+          phone:         { value: "",               confidence: 0 },
+        },
+      },
+      fail: { confidence: "failed", products: [], fields: {} },
+    };
+
+    Object.assign(window, { PRODUCT_CATALOG, OCR_PRESETS });
+
+    // ════════════════════════════════════════════════════════════════
+    // COMPONENTS
+    // ════════════════════════════════════════════════════════════════
+    const { useState, useRef, useEffect, useCallback } = React;
+
+    const Icon = ({ d, size = 18, fill = "none", strokeWidth = 1.5, children, ...p }) =>
+      <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" {...p}>
+        {children || <path d={d} />}
+      </svg>;
+
+    const IconUpload    = (p) => <Icon {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></Icon>;
+    const IconArrowRight= (p) => <Icon {...p}><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></Icon>;
+    const IconArrowLeft = (p) => <Icon {...p}><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></Icon>;
+    const IconCheck     = (p) => <Icon {...p}><polyline points="20 6 9 17 4 12"/></Icon>;
+    const IconX         = (p) => <Icon {...p}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></Icon>;
+    const IconAlert     = (p) => <Icon {...p}><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></Icon>;
+    const IconFileX     = (p) => <Icon {...p}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9.5" y1="12.5" x2="14.5" y2="17.5"/><line x1="14.5" y1="12.5" x2="9.5" y2="17.5"/></Icon>;
+    const IconBox       = (p) => <Icon {...p}><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></Icon>;
+    const IconSearch    = (p) => <Icon {...p}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></Icon>;
+    const IconBarcode   = (p) => <Icon {...p}><path d="M3 5v14M6 5v14M9 5v14M14 5v14M17 5v14M20 5v14M11 5v14"/></Icon>;
+    const IconCamera    = (p) => <Icon {...p}><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></Icon>;
+    const IconShield    = (p) => <Icon {...p}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></Icon>;
+    const IconLoader    = ({ size = 16 }) =>
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" style={{ animation: "spin 0.9s linear infinite", transformOrigin: "12px 12px" }} />
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      </svg>;
+
+    function NextBtn({ children, onClick, disabled }) {
+      return (
+        <button className="next-btn" onClick={onClick} disabled={disabled} style={{ borderRadius: "3px" }}>
+          {children}
+          <span className="arr"><IconArrowRight size={14} /></span>
+        </button>
+      );
+    }
+
+    function BackBtn({ onClick }) {
+      return (
+        <button className="back-btn" onClick={onClick} aria-label="Back" style={{ borderRadius: "3px" }}>
+          <IconArrowLeft size={16} />
+        </button>
+      );
+    }
+
+    function ShellHeader({ progress }) {
+      return (
+        <div style={{ position: "relative", height: 44 }}>
+          <div className="progress-rail" style={{ position: "absolute", left: 0, right: 0, top: "50%", transform: "translateY(-50%)", margin: "0 20px" }}>
+            <div className="progress-fill" style={{ width: `${progress}%` }} />
+          </div>
+          <button className="shell-close" aria-label="Close" style={{ position: "absolute", right: 20, top: "50%", transform: "translateY(-50%)" }}>
+            <IconX size={14} strokeWidth={2} />
+          </button>
+        </div>
+      );
+    }
+
+    function PoweredBy() {
+      return (
+        <div className="poweredby">
+          <span>Powered by</span> <b>DYRECT</b>
+        </div>
+      );
+    }
+
+    function ContextStrip({ product, onChange }) {
+      if (!product) return null;
+      return (
+        <div className="ctx-strip">
+          <div className="ctx-img">
+            {product.imageUrl ? <img src={product.imageUrl} alt="" /> : <IconBox />}
+          </div>
+          <div>
+            <div className="ctx-name">{product.productName}</div>
+            <div className="ctx-meta">SKU: {product.sku} · {product.warrantyDuration} Warranty</div>
+          </div>
+          <button className="ctx-change" onClick={onChange}>Change</button>
+        </div>
+      );
+    }
+
+    function OcrField({ label, value, onChange, amber, mono = true, placeholder }) {
+      return (
+        <div className={`ocr-field ${amber ? "amber" : ""}`}>
+          <div className="lbl">{label}</div>
+          <input className={mono ? "" : "text"} value={value || ""} onChange={(e) => onChange?.(e.target.value)} placeholder={placeholder || "Not found on receipt"} />
+        </div>
+      );
+    }
+
+    Object.assign(window, {
+      IconUpload, IconArrowRight, IconArrowLeft, IconCheck, IconX, IconAlert,
+      IconFileX, IconBox, IconSearch, IconBarcode, IconCamera, IconShield, IconLoader,
+      NextBtn, BackBtn, ShellHeader, PoweredBy, ContextStrip, OcrField,
+    });
+
+    // ════════════════════════════════════════════════════════════════
+    // PRODUCT GLYPH + OTP MODAL (from screens.jsx)
+    // ════════════════════════════════════════════════════════════════
+    const { useState: useS, useRef: useR, useEffect: useE, useMemo: useM } = React;
+
+    function ProductGlyph({ product, size = 32 }) {
+      const cat = PRODUCT_CATALOG.find((p) => p.productId === product?.productId);
+      const color = cat?.color || "#cbd5e1";
+      return (
+        <svg width={size} height={size} viewBox="0 0 40 40" style={{ display: "block" }}>
+          <defs>
+            <linearGradient id={`g-${product?.productId}`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity="0.9" />
+              <stop offset="100%" stopColor={color} stopOpacity="0.55" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="36" height="36" rx="6" fill={`url(#g-${product?.productId})`} />
+          <text x="20" y="26" fontSize="18" textAnchor="middle" fontFamily="Sora, sans-serif" fontWeight="600" fill="#fff" style={{ letterSpacing: "-0.04em" }}>
+            {cat?.sku?.[0] || "P"}
+          </text>
+        </svg>
+      );
+    }
+
+    function OtpModal({ email, onClose, onVerified }) {
+      const [code, setCode] = useS(["", "", "", "", "", ""]);
+      const [error, setError] = useS(false);
+      const [verifying, setVerifying] = useS(false);
+      const [countdown, setCountdown] = useS(42);
+      const refs = useR([]);
+
+      useE(() => {
+        if (countdown <= 0) return;
+        const t = setTimeout(() => setCountdown((c) => c - 1), 1000);
+        return () => clearTimeout(t);
+      }, [countdown]);
+
+      useE(() => { refs.current[0]?.focus(); }, []);
+
+      const setSlot = (i, v) => {
+        const cleaned = v.replace(/\D/g, "").slice(-1);
+        const next = [...code];
+        next[i] = cleaned;
+        setCode(next);
+        setError(false);
+        if (cleaned && i < 5) refs.current[i + 1]?.focus();
+      };
+
+      const handleKey = (i, e) => {
+        if (e.key === "Backspace" && !code[i] && i > 0) refs.current[i - 1]?.focus();
+      };
+
+      const handlePaste = (e) => {
+        const t = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+        if (t) {
+          e.preventDefault();
+          const next = [...code];
+          for (let i = 0; i < 6; i++) next[i] = t[i] || "";
+          setCode(next);
+          refs.current[Math.min(t.length, 5)]?.focus();
+        }
+      };
+
+      const submit = () => {
+        if (code.join("").length !== 6) return;
+        setVerifying(true);
+        setTimeout(() => {
+          if (code.join("") === "000000") { setError(true); setVerifying(false); return; }
+          onVerified();
+        }, 900);
+      };
+
+      function maskEmail(e) {
+        if (!e || !e.includes("@")) return "your email";
+        const [u, d] = e.split("@");
+        return `${u.slice(0, 2)}${"*".repeat(Math.max(2, u.length - 2))}@${d}`;
+      }
+
+      const allFilled = code.every((c) => c);
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={onClose}><IconX size={14} strokeWidth={2} /></button>
+            <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", color: "var(--fg-3)", textTransform: "uppercase", marginBottom: 8 }}>Email Verification</div>
+            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 8px" }}>Verify your email</h2>
+            <p style={{ fontSize: 14, color: "var(--fg-2)", margin: "0 0 4px", lineHeight: 1.5 }}>
+              We sent a 6-digit code to <b style={{ color: "var(--fg-1)", fontWeight: 600 }}>{maskEmail(email)}</b>
+            </p>
+            <button className="brand-link" style={{ fontSize: 12 }} onClick={onClose}>Change email</button>
+
+            <div className="otp-slots" onPaste={handlePaste}>
+              {code.map((v, i) =>
+                <input key={i} ref={(el) => refs.current[i] = el}
+                  className={`otp-slot ${v ? "filled" : ""} ${error ? "error" : ""}`}
+                  maxLength={1} value={v} inputMode="numeric"
+                  onChange={(e) => setSlot(i, e.target.value)}
+                  onKeyDown={(e) => handleKey(i, e)} />
+              )}
+            </div>
+
+            {error && <div className="field-error" style={{ marginBottom: 14 }}><IconAlert size={14} /> Incorrect code. Try again.</div>}
+
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10, marginBottom: 22 }}>
+              <span style={{ fontSize: 13, color: "var(--fg-2)" }}>Didn't receive it?</span>
+              {countdown > 0
+                ? <span style={{ fontSize: 13, color: "var(--fg-3)" }}>Resend in {countdown}s</span>
+                : <button className="brand-link" onClick={() => setCountdown(42)}>Resend code</button>
+              }
+            </div>
+
+            <button className="next-btn" style={{ width: "100%", justifyContent: "center", borderRadius: "3px" }}
+              disabled={!allFilled || verifying} onClick={submit}>
+              {verifying ? <><IconLoader size={14} /> Verifying…</> : <>Verify <span className="arr"><IconArrowRight size={14} /></span></>}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    Object.assign(window, { ProductGlyph, OtpModal });
+
+    // ════════════════════════════════════════════════════════════════
+    // OCR MODAL
+    // ════════════════════════════════════════════════════════════════
+    const { useState: uSM, useEffect: uEM, useRef: uRM, useMemo: uMM } = React;
+
+    function OcrModal({ onClose, onConfirm, ocrOutcome, file }) {
+      const [stage, setStage] = React.useState("processing");
+      const [ocr, setOcr] = React.useState(null);
+
+      const handleProcessDone = () => {
+        const preset = OCR_PRESETS[ocrOutcome] || OCR_PRESETS.full;
+        if (preset.confidence === "failed") { setStage("fail"); return; }
+        setOcr(preset);
+        setStage("review");
+      };
+
+      return (
+        <div className="ocr-overlay" onClick={onClose}>
+          <div className="ocr-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="ocr-modal-header">
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
+                  <div className="ocr-modal-eyebrow" style={{ margin: 0 }}>Receipt upload</div>
+                  {stage === "review" && (
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 10, fontWeight: 600, letterSpacing: "0.04em", color: "var(--brand)", background: "rgba(var(--brand-rgb),0.08)", borderRadius: 999, padding: "2px 8px" }}>
+                      <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                        <path d="M6 1l1.12 3.38L10.5 6l-3.38 1.12L6 11l-1.12-3.38L1.5 6l3.38-1.12L6 1z" fill="var(--brand)" />
+                      </svg>
+                      Auto-extracted
+                    </span>
+                  )}
+                </div>
+                <h2 className="ocr-modal-title">
+                  {stage === "processing" && "Reading your receipt…"}
+                  {stage === "review"     && "Review extracted details"}
+                  {stage === "fail"       && "Couldn't read receipt"}
+                </h2>
+              </div>
+              <button className="modal-close" onClick={onClose}><IconX size={14} strokeWidth={2} /></button>
+            </div>
+
+            <div className="ocr-modal-body">
+              {stage === "processing" && <OcrProcessingStage fileName={file?.name || "receipt"} onDone={handleProcessDone} />}
+              {stage === "review"     && <OcrReviewStage ocr={ocr} ocrOutcome={ocrOutcome} onConfirm={(data) => { onConfirm(data); onClose(); }} onRetry={onClose} />}
+              {stage === "fail"       && <OcrFailStage onRetry={onClose} onSkip={onClose} />}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function OcrProcessingStage({ fileName, onDone }) {
+      const [stepIdx, setStepIdx] = uSM(0);
+      uEM(() => {
+        const t1 = setTimeout(() => setStepIdx(1), 750);
+        const t2 = setTimeout(() => setStepIdx(2), 2300);
+        const t3 = setTimeout(() => onDone(), 3100);
+        return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+      }, []);
+
+      const steps = ["Files uploaded", "Extracting details", "Ready to confirm"];
+      const stateFor = (i) => {
+        if (i < stepIdx || stepIdx === 2) return "done";
+        if (i === stepIdx) return "active";
+        return "idle";
+      };
+
+      return (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "12px 0 8px" }}>
+          <div className="doc-card" style={{ marginBottom: 24 }} aria-hidden="true">
+            <div className="doc-corner" />
+            <div className="doc-line w60" />
+            <div className="doc-line w85" />
+            <div className="doc-line w45" />
+            <div className="doc-line w70" />
+            <div className="doc-line w50" />
+            <div className="doc-scan" />
+          </div>
+          <div className="steps-card" style={{ maxWidth: "100%" }}>
+            {steps.map((s, i) => {
+              const st = stateFor(i);
+              return (
+                <div key={i} className={`step-row ${st}`}>
+                  <div className={`step-icon ${st}`}>
+                    {st === "done" && <IconCheck size={12} strokeWidth={3} />}
+                  </div>
+                  <span>{s}</span>
+                </div>
+              );
+            })}
+          </div>
+          {fileName && <div style={{ marginTop: 14, fontSize: 11, color: "var(--fg-3)", fontFamily: "Sora", letterSpacing: "-0.02em" }}>{fileName}</div>}
+        </div>
+      );
+    }
+
+    function OcrReviewStage({ ocr, ocrOutcome, onConfirm, onRetry }) {
+      const isMulti = ocrOutcome === "multi";
+      const isPartial = ocrOutcome === "partial";
+      const f = ocr?.fields || {};
+      const [selProduct, setSelProduct] = uSM(
+        isMulti ? null : (ocr?.products?.find(p => p.matched) || null)
+      );
+
+      const fields = {
+        serialNumber:  f.serialNumber?.value  || "",
+        purchaseDate:  f.purchaseDate?.value  || "",
+        purchasePrice: f.purchasePrice?.value || "",
+        dealerName:    f.dealerName?.value    || "",
+        invoiceNumber: f.invoiceNumber?.value || "",
+        buyerName:     f.buyerName?.value     || "",
+        email:         f.email?.value         || "",
+        phone:         f.phone?.value         || "",
+      };
+
+      const product = isMulti ? selProduct : (ocr?.products?.find(p => p.matched) || null);
+      const canConfirm = isMulti ? !!selProduct : true;
+
+      const kvRows = [
+        { label: "Product",       value: product?.productName,    fKey: null },
+        { label: "Serial No.",    value: fields.serialNumber,      fKey: "serialNumber" },
+        { label: "Purchase Date", value: fields.purchaseDate,      fKey: "purchaseDate" },
+        { label: "Price",         value: fields.purchasePrice,     fKey: "purchasePrice" },
+        { label: "Dealer",        value: fields.dealerName,        fKey: "dealerName" },
+        { label: "Invoice No.",   value: fields.invoiceNumber,     fKey: "invoiceNumber" },
+        { label: "Buyer",         value: fields.buyerName,         fKey: "buyerName" },
+        { label: "Email",         value: fields.email,             fKey: "email" },
+      ].filter(r => r.value);
+
+      return (
+        <div style={{ animation: "fadeIn 0.25s ease-out" }}>
+          {isMulti && (
+            <div style={{ marginBottom: 20 }}>
+              <div className="section-title">Select the product you're registering</div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {ocr.products.map(p => (
+                  <div key={p.productId} className={`product-card selectable ${selProduct?.productId === p.productId ? "selected" : ""}`}
+                    onClick={() => setSelProduct(p)}
+                    style={{ padding: selProduct?.productId === p.productId ? "11px 13px" : "12px 14px" }}>
+                    <div className="radio-dot" />
+                    <div className="prod-img" style={{ width: 36, height: 36 }}><ProductGlyph product={p} size={24} /></div>
+                    <div className="prod-info">
+                      <div className="prod-name" style={{ fontSize: 13 }}>{p.productName}</div>
+                      <div className="prod-meta">SKU: {p.sku} · {p.warrantyDuration}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="divider" />
+            </div>
+          )}
+
+          <div style={{ border: "1px solid var(--border)", borderRadius: "var(--r-card)", overflow: "hidden" }}>
+            {kvRows.map((row, i) => (
+              <div key={row.label} style={{
+                display: "flex", alignItems: "baseline", gap: 16, padding: "11px 16px",
+                borderBottom: i < kvRows.length - 1 ? "1px solid var(--border)" : "none",
+                background: i % 2 === 0 ? "#fff" : "var(--surface)",
+              }}>
+                <span style={{ fontSize: 11, fontWeight: 600, color: "var(--fg-3)", textTransform: "uppercase", letterSpacing: "0.06em", minWidth: 96, flexShrink: 0 }}>
+                  {row.label}
+                </span>
+                <span style={{ fontSize: 13, fontWeight: 500, color: "var(--fg-1)", fontFamily: "Sora, sans-serif", letterSpacing: "-0.02em", overflowWrap: "break-word" }}>
+                  {row.value}
+                </span>
+                {isPartial && row.fKey && (f[row.fKey]?.confidence ?? 1) < 0.75 && (
+                  <span style={{ marginLeft: "auto", fontSize: 10, color: "#b45309", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em", flexShrink: 0 }}>
+                    Low confidence
+                  </span>
+                )}
+              </div>
+            ))}
+            {kvRows.length === 0 && (
+              <div style={{ textAlign: "center", padding: "24px 0", color: "var(--fg-3)", fontSize: 13 }}>No details could be extracted.</div>
+            )}
+          </div>
+
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 20, paddingTop: 18, borderTop: "1px solid var(--border)" }}>
+            <button className="ghost-btn" onClick={onRetry}>Re-upload</button>
+            <NextBtn disabled={!canConfirm} onClick={() => onConfirm({ fields, product: product || selProduct })}>
+              Use these details
+            </NextBtn>
+          </div>
+        </div>
+      );
+    }
+
+    function OcrFailStage({ onRetry, onSkip }) {
+      return (
+        <div className="fail-state">
+          <div className="icon"><IconFileX size={40} /></div>
+          <h3>We couldn't read that receipt</h3>
+          <p>Try a clearer image or PDF, or continue filling in manually.</p>
+          <div className="fail-actions">
+            <button className="ghost-btn" onClick={onRetry}>Try again</button>
+            <NextBtn onClick={onSkip}>Continue manually</NextBtn>
+          </div>
+        </div>
+      );
+    }
+
+    function SerialPhotoModal({ onClose, onConfirm }) {
+      const [stage, setStage] = React.useState("upload");
+      const [file, setFile] = React.useState(null);
+      const [drag, setDrag] = React.useState(false);
+      const inputRef = React.useRef();
+      const MOCK_SERIAL = "SN-DP24A8X91";
+
+      const handleFile = (f) => { if (!f) return; setFile(f); setStage("processing"); };
+
+      return (
+        <div className="ocr-overlay" onClick={onClose}>
+          <div className="ocr-modal" style={{ maxWidth: 460 }} onClick={e => e.stopPropagation()}>
+            <div className="ocr-modal-header">
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
+                  <div className="ocr-modal-eyebrow" style={{ margin: 0 }}>Label scan</div>
+                  {stage === "review" && (
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 10, fontWeight: 600, color: "var(--brand)", background: "rgba(var(--brand-rgb),0.08)", borderRadius: 999, padding: "2px 8px" }}>
+                      <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M6 1l1.12 3.38L10.5 6l-3.38 1.12L6 11l-1.12-3.38L1.5 6l3.38-1.12L6 1z" fill="var(--brand)" /></svg>
+                      Auto-extracted
+                    </span>
+                  )}
+                </div>
+                <h2 className="ocr-modal-title">
+                  {stage === "upload"     && "Upload label photo"}
+                  {stage === "processing" && "Reading serial number…"}
+                  {stage === "review"     && "Confirm serial number"}
+                </h2>
+              </div>
+              <button className="modal-close" onClick={onClose}><IconX size={14} strokeWidth={2} /></button>
+            </div>
+            <div className="ocr-modal-body">
+              {stage === "upload" && (
+                <div>
+                  <div className={`dropzone ${drag ? "drag" : ""}`} style={{ height: 180 }}
+                    onClick={() => inputRef.current?.click()}
+                    onDragOver={e => { e.preventDefault(); setDrag(true); }}
+                    onDragLeave={() => setDrag(false)}
+                    onDrop={e => { e.preventDefault(); setDrag(false); handleFile(e.dataTransfer.files[0]); }}>
+                    <div className="ico"><IconCamera size={22} /></div>
+                    <div className="label-main"><b>Upload a photo of the label</b></div>
+                    <div className="label-hint">PNG, JPG — up to 5 MB</div>
+                    <input ref={inputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={e => handleFile(e.target.files[0])} />
+                  </div>
+                  <div style={{ marginTop: 14, fontSize: 12, color: "var(--fg-3)", lineHeight: 1.5, textAlign: "center" }}>
+                    Point your camera at the serial number sticker on the product or its packaging.
+                  </div>
+                </div>
+              )}
+              {stage === "processing" && <OcrProcessingStage fileName={file?.name || "label.jpg"} onDone={() => setStage("review")} />}
+              {stage === "review" && (
+                <div style={{ animation: "fadeIn 0.25s ease-out" }}>
+                  <div style={{ fontSize: 12, color: "var(--fg-2)", marginBottom: 16 }}>
+                    We extracted the following serial number from your label. Confirm to use it.
+                  </div>
+                  <div style={{ border: "1px solid var(--border)", borderRadius: "var(--r-card)", overflow: "hidden" }}>
+                    <div style={{ display: "flex", alignItems: "baseline", gap: 16, padding: "14px 18px", background: "var(--surface)" }}>
+                      <span style={{ fontSize: 11, fontWeight: 600, color: "var(--fg-3)", textTransform: "uppercase", letterSpacing: "0.06em", minWidth: 80, flexShrink: 0 }}>Serial No.</span>
+                      <span style={{ fontSize: 15, fontWeight: 600, color: "var(--fg-1)", fontFamily: "Sora, sans-serif", letterSpacing: "-0.02em" }}>{MOCK_SERIAL}</span>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 20, paddingTop: 18, borderTop: "1px solid var(--border)" }}>
+                    <button className="ghost-btn" onClick={() => setStage("upload")}>Re-upload</button>
+                    <NextBtn onClick={() => { onConfirm(MOCK_SERIAL); onClose(); }}>Use this serial</NextBtn>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    Object.assign(window, { OcrModal, SerialPhotoModal });
+
+    // ════════════════════════════════════════════════════════════════
+    // FORM APP
+    // ════════════════════════════════════════════════════════════════
+    const { useState: uSF, useEffect: uEF, useRef: uRF, useMemo: uMF } = React;
+
+    const TWEAK_DEFAULTS = {
+      ocrOutcome:  "full",
+      serialConfig: "photo",
+      brandColor:  "#2437F6",
+      serialOptional: false,
+    };
+
+    function hexToRgb(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return m ? `${parseInt(m[1],16)}, ${parseInt(m[2],16)}, ${parseInt(m[3],16)}` : "36, 55, 246";
+    }
+
+    function FormApp() {
+      const [tweaks, setTweak] = window.useTweaks(TWEAK_DEFAULTS);
+
+      uEF(() => {
+        document.documentElement.style.setProperty("--brand", tweaks.brandColor);
+        document.documentElement.style.setProperty("--brand-rgb", hexToRgb(tweaks.brandColor));
+      }, [tweaks.brandColor]);
+
+      const [step, setStep]             = uSF(0);
+      const [ocrOpen, setOcrOpen]       = uSF(false);
+      const [product, setProduct]       = uSF(null);
+      const [serial, setSerial]         = uSF("");
+      const [serialState, setSerialState] = uSF("idle");
+      const [info, setInfo]             = uSF({ name: "", email: "", phone: "", date: "" });
+      const [otpOpen, setOtpOpen]       = uSF(false);
+      const [prefilled, setPrefilled]   = uSF(null);
+      const [searchQ, setSearchQ]       = uSF("");
+      const [flash, setFlash]           = uSF(null);
+      const [drag, setDrag]             = uSF(false);
+      const [ocrFile, setOcrFile]       = uSF(null);
+      const [serialPhotoOpen, setSerialPhotoOpen] = uSF(false);
+      const uploadRef = uRF();
+
+      const PROGRESS = { 0: 0, 1: 34, 2: 67, 3: 100 };
+
+      const handleOcrConfirm = ({ fields, product: ocrProduct }) => {
+        const filled = {};
+        if (ocrProduct) { setProduct(ocrProduct); setSearchQ(ocrProduct.productName); filled.product = true; }
+        if (fields.serialNumber) { setSerial(fields.serialNumber); setSerialState("valid"); filled.serialNumber = true; }
+        const ni = { ...info };
+        if (fields.buyerName)    { ni.name  = fields.buyerName;    filled.name  = true; }
+        if (fields.email)        { ni.email = fields.email;        filled.email = true; }
+        if (fields.phone)        { ni.phone = fields.phone;        filled.phone = true; }
+        if (fields.purchaseDate) { ni.date  = fmtDate(fields.purchaseDate); filled.date = true; }
+        setInfo(ni);
+        setPrefilled(filled);
+        setFlash(filled);
+        setTimeout(() => setFlash(null), 1800);
+        setOcrOpen(false);
+        setStep(1);
+      };
+
+      const handleFileSelected = (file) => {
+        if (!file) return;
+        setOcrFile(file);
+        setOcrOpen(true);
+      };
+
+      const handleSerialPhotoConfirm = (sn) => {
+        setSerial(sn);
+        setSerialState("valid");
+      };
+
+      const handleSkipUpload = () => setStep(1);
+
+      const verifySerial = () => {
+        if (!serial.trim()) return;
+        setSerialState("checking");
+        setTimeout(() => {
+          const t = serial.trim().toUpperCase();
+          if (t.includes("DUP")) setSerialState("duplicate");
+          else if (t.includes("XXX")) setSerialState("notfound");
+          else setSerialState("valid");
+        }, 900);
+      };
+
+      const reset = () => {
+        setStep(0); setProduct(null); setSerial(""); setSerialState("idle");
+        setInfo({ name: "", email: "", phone: "", date: "" }); setSearchQ(""); setPrefilled(null); setFlash(null);
+      };
+
+      const canGoStep2 = !!product;
+      const canSubmit = info.name.trim() && /.+@.+\..+/.test(info.email);
+
+      const searchResults = uMF(() => {
+        if (!searchQ.trim() || product) return [];
+        const t = searchQ.toLowerCase();
+        return PRODUCT_CATALOG.filter((p) =>
+          p.productName.toLowerCase().includes(t) || p.sku.toLowerCase().includes(t)
+        ).slice(0, 5);
+      }, [searchQ, product]);
+
+      return (
+        <div className="app-stage">
+          <div className="shell" style={{ padding: "2px" }}>
+            <ShellHeader progress={PROGRESS[step] || 0} />
+
+            {step >= 1 && product && (
+              <div className="ctx-strip" style={{ padding: "9px 1px 9px 14px" }}>
+                <div className="ctx-img"><ProductGlyph product={product} size={22} /></div>
+                <div>
+                  <div className="ctx-name">{product.productName}</div>
+                  <div className="ctx-meta">{product.warrantyDuration} Warranty · SKU: {product.sku}</div>
+                </div>
+                <button className="ctx-change" onClick={() => { setProduct(null); setSearchQ(""); setSerialState("idle"); setSerial(""); }}>Change</button>
+              </div>
+            )}
+
+            {/* Step 0 — Upload */}
+            {step === 0 && (
+              <div className="shell-body" style={{ animation: "fadeIn 0.25s ease-out" }}>
+                <h1 className="shell-title">Register your product</h1>
+                <p className="shell-sub">Upload your purchase receipt and we'll fill in the details for you.</p>
+
+                <div className={`upload-zone-lg ${drag ? "drag" : ""}`}
+                  onClick={() => uploadRef.current?.click()}
+                  onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+                  onDragLeave={() => setDrag(false)}
+                  onDrop={(e) => { e.preventDefault(); setDrag(false); handleFileSelected(e.dataTransfer.files[0]); }}>
+                  <div style={{ width: 72, height: 72, borderRadius: "50%", border: "1.5px solid var(--border)", background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--fg-3)", marginBottom: 6 }}>
+                    <IconUpload size={28} />
+                  </div>
+                  <div style={{ fontSize: 15, fontWeight: 500, color: "var(--fg-1)", lineHeight: 1.4, whiteSpace: "nowrap" }}>
+                    <b style={{ fontWeight: 700 }}>Drop your receipt here</b>
+                    <span style={{ color: "var(--brand)" }}>, or click to browse</span>
+                  </div>
+                  <div style={{ fontSize: 13, color: "var(--fg-3)", marginTop: 2, whiteSpace: "nowrap" }}>PNG, JPG, PDF — up to 10 MB</div>
+                  <input ref={uploadRef} type="file" accept="image/*,application/pdf" style={{ display: "none" }} onChange={(e) => handleFileSelected(e.target.files[0])} />
+                </div>
+
+                <div style={{ marginTop: 16, padding: "18px 20px", background: "#fff", border: "1px solid var(--border)", borderRadius: "var(--r-card)" }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: "var(--fg-3)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 14 }}>What we'll extract</div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                    {["Product model", "Serial number", "Dealer name", "Purchase date", "Invoice no.", "Buyer name"].map((t) => (
+                      <span key={t} style={{ fontSize: 12, fontWeight: 500, color: "var(--fg-1)", background: "#fff", border: "1px solid var(--border)", borderRadius: 999, padding: "5px 14px", whiteSpace: "nowrap" }}>{t}</span>
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ textAlign: "center", marginTop: 22 }}>
+                  <button className="text-link" style={{ fontSize: 14, color: "var(--fg-3)" }} onClick={handleSkipUpload}>
+                    Skip — I'll enter details manually
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Step 1 — Product + Serial */}
+            {step === 1 && (
+              <div className="shell-body" style={{ animation: "fadeIn 0.25s ease-out" }}>
+                {!product ? (
+                  <>
+                    <h1 className="shell-title">Product Registration</h1>
+                    <p className="shell-sub">Activate your warranty by registering below.</p>
+                  </>
+                ) : (
+                  <>
+                    <h1 className="shell-title" style={{ marginBottom: 4 }}>Confirm product details</h1>
+                    <p className="shell-sub" style={{ marginBottom: 20 }}>Review and confirm before continuing.</p>
+                  </>
+                )}
+
+                {prefilled && (
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--success)", fontWeight: 500, background: "var(--success-bg)", border: "1px solid #bbf7d0", borderRadius: "var(--r-input)", padding: "9px 14px", marginBottom: 16 }}>
+                    <IconCheck size={14} strokeWidth={2.5} /> Fields pre-filled from your receipt.
+                    <button className="brand-link" style={{ marginLeft: "auto", fontSize: 12 }} onClick={() => { setPrefilled(null); setProduct(null); setSerial(""); setSearchQ(""); setSerialState("idle"); }}>Clear</button>
+                  </div>
+                )}
+
+                <div className="inner-card" style={{ padding: "20px 24px" }}>
+                  {/* Product search */}
+                  <div className="field-group-sm">
+                    <label className="field-label-sm">Select product <span className="req">*</span></label>
+                    <div style={{ position: "relative" }}>
+                      <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--fg-3)", pointerEvents: "none" }}>
+                        <IconSearch size={16} />
+                      </span>
+                      <input className={`input-sm ${flash?.product ? "prefill-flash" : ""}`}
+                        style={{ paddingLeft: 38, paddingRight: product ? 36 : 14 }}
+                        placeholder="Search by product name or SKU"
+                        value={searchQ}
+                        onChange={(e) => { setSearchQ(e.target.value); setProduct(null); setSerialState("idle"); setSerial(""); }} />
+                      {product && (
+                        <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "var(--success)" }}>
+                          <IconCheck size={15} strokeWidth={2.5} />
+                        </span>
+                      )}
+                    </div>
+                    {searchResults.length > 0 && !product && (
+                      <div className="search-results" style={{ marginTop: 6 }}>
+                        {searchResults.map((p) => (
+                          <div key={p.productId} className="search-item" onClick={() => { setProduct(p); setSearchQ(p.productName); }}>
+                            <div className="prod-img" style={{ width: 32, height: 32 }}><ProductGlyph product={p} size={20} /></div>
+                            <div><div className="nm">{p.productName}</div><div className="sku">SKU: {p.sku} · {p.warrantyDuration}</div></div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div className="field-hint" style={{ marginTop: 5 }}><IconAlert size={11} /> Enter Product Name or SKU ID to search</div>
+                  </div>
+
+                  {product && (
+                    <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", background: "var(--surface)", borderRadius: "var(--r-input)", border: "1px solid var(--border)", marginBottom: 16, animation: "fadeIn 0.2s ease-out" }}>
+                      <div className="prod-img" style={{ width: 40, height: 40, borderRadius: 8 }}><ProductGlyph product={product} size={26} /></div>
+                      <div>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: "var(--fg-1)", textTransform: "uppercase", letterSpacing: "0.02em" }}>{product.productName}</div>
+                        <div style={{ fontSize: 11, color: "var(--fg-2)", marginTop: 2 }}>{product.warrantyDuration} · {product.sku}</div>
+                      </div>
+                    </div>
+                  )}
+
+                  {product && <div className="divider" style={{ margin: "0 0 16px" }} />}
+
+                  {/* Serial — shown once product selected */}
+                  {product && (
+                    <div className="field-group-sm">
+                      <label className="field-label-sm">Serial # <span className="req">*</span></label>
+                      {tweaks.serialConfig === "plain" ? (
+                        <input className={`input-sm data ${flash?.serialNumber ? "prefill-flash" : ""}`}
+                          placeholder="e.g. SN-XXXXXXXX" value={serial}
+                          onChange={(e) => { setSerial(e.target.value); setSerialState("idle"); }}
+                          onBlur={verifySerial} />
+                      ) : (
+                        <div className="serial-input-wrap">
+                          <input className={`input-sm data ${flash?.serialNumber ? "prefill-flash" : ""}`}
+                            placeholder="e.g. SN-XXXXXXXX" value={serial}
+                            onChange={(e) => { setSerial(e.target.value); setSerialState("idle"); }}
+                            onBlur={verifySerial} style={{ height: 40 }} />
+                          <button className="serial-icon-btn"
+                            style={{ height: 40, width: "auto", padding: "0 14px", gap: 6, display: "flex", alignItems: "center", borderRadius: "0 var(--r-input) var(--r-input) 0", fontSize: 12, fontWeight: 600, color: "var(--fg-2)" }}
+                            onClick={() => tweaks.serialConfig === "photo" ? setSerialPhotoOpen(true) : (() => { setSerial("SN-DP24A8X91"); setSerialState("valid"); })()}
+                            aria-label="Scan">
+                            {tweaks.serialConfig === "photo" ? <IconCamera size={16} /> : <IconBarcode size={16} />}
+                            <span>{tweaks.serialConfig === "photo" ? "Upload" : "Scan"}</span>
+                          </button>
+                        </div>
+                      )}
+                      {serialState === "idle" && serial && (
+                        <button className="verify-btn" onClick={verifySerial} style={{ fontSize: 12, paddingLeft: 0, paddingTop: 5 }}>Verify &rarr;</button>
+                      )}
+                      {serialState === "checking"  && <div className="field-hint" style={{ color: "var(--fg-2)", marginTop: 5 }}><IconLoader size={11} /> Checking…</div>}
+                      {serialState === "valid"     && <div className="field-success" style={{ marginTop: 5 }}><IconCheck size={13} strokeWidth={2.5} /> Verified</div>}
+                      {serialState === "duplicate" && <div className="field-error" style={{ marginTop: 5 }}><IconAlert size={13} /> Already registered. <a href="#" style={{ color: "var(--brand)", marginLeft: 4 }}>Contact support</a></div>}
+                      {serialState === "notfound"  && <div className="field-error" style={{ marginTop: 5, color: "#b45309" }}><IconAlert size={13} /> Not found — double-check the label.</div>}
+                    </div>
+                  )}
+                </div>
+
+                <div className="row-actions">
+                  <BackBtn onClick={() => setStep(0)} />
+                  <NextBtn disabled={!canGoStep2 || serialState === "duplicate" || serialState === "checking"} onClick={() => setStep(2)}>Next</NextBtn>
+                </div>
+              </div>
+            )}
+
+            {/* Step 2 — Customer Info */}
+            {step === 2 && (
+              <div className="shell-body" style={{ animation: "fadeIn 0.25s ease-out" }}>
+                <h1 className="shell-title">{prefilled ? "Confirm your details" : "Your details"}</h1>
+                <p className="shell-sub">{prefilled ? "We've pre-filled your details from the receipt. Edit anything if needed." : "Tell us a bit about you."}</p>
+
+                <div className="inner-card" style={{ padding: "20px 24px" }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                    <div className="field-group-sm" style={{ margin: 0 }}>
+                      <label className="field-label-sm">Name <span className="req">*</span></label>
+                      <input className={`input-sm ${flash?.name ? "prefill-flash" : ""}`} placeholder="Your full name" value={info.name} onChange={(e) => setInfo((p) => ({ ...p, name: e.target.value }))} />
+                    </div>
+                    <div className="field-group-sm" style={{ margin: 0 }}>
+                      <label className="field-label-sm">Email <span className="req">*</span></label>
+                      <div style={{ position: "relative" }}>
+                        <input className={`input-sm ${flash?.email ? "prefill-flash" : ""}`} type="email" placeholder="you@example.com" value={info.email} onChange={(e) => setInfo((p) => ({ ...p, email: e.target.value }))} style={{ paddingRight: 58 }} />
+                        <button className="verify-btn" style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", fontSize: 12 }}>Verify</button>
+                      </div>
+                      <div className="field-hint" style={{ marginTop: 4 }}><IconAlert size={10} /> For acknowledgement receipt</div>
+                    </div>
+                    <div className="field-group-sm" style={{ margin: 0 }}>
+                      <label className="field-label-sm">Phone</label>
+                      <div className="phone-row">
+                        <div className="phone-country" style={{ height: 40, fontSize: 13 }}>🇮🇳 +91 <span style={{ opacity: 0.4 }}>▾</span></div>
+                        <input className={`input-sm data ${flash?.phone ? "prefill-flash" : ""}`} style={{ borderRadius: "0 var(--r-input) var(--r-input) 0" }} placeholder="98765 43210" value={info.phone.replace(/\+91\s?/, "")} onChange={(e) => setInfo((p) => ({ ...p, phone: e.target.value }))} />
+                      </div>
+                    </div>
+                    <div className="field-group-sm" style={{ margin: 0 }}>
+                      <label className="field-label-sm">Date of Purchase</label>
+                      <input className={`input-sm data ${flash?.date ? "prefill-flash" : ""}`} placeholder="DD MMM YYYY" value={info.date} onChange={(e) => setInfo((p) => ({ ...p, date: e.target.value }))} />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="row-actions">
+                  <BackBtn onClick={() => setStep(1)} />
+                  <NextBtn disabled={!canSubmit} onClick={() => setOtpOpen(true)}>Submit</NextBtn>
+                </div>
+              </div>
+            )}
+
+            {/* Step 3 — Thank you */}
+            {step === 3 && (
+              <div className="shell-body">
+                <div className="thankyou" style={{ paddingTop: 8 }}>
+                  <div className="icon-circle"><IconShield size={32} /></div>
+                  <h2>Congratulations!</h2>
+                  <p>Product registration is successful. You will receive a confirmation on your email/phone within 24 hours.</p>
+                  <NextBtn><IconShield size={15} style={{ marginRight: 4 }} /> Check your Registered Products</NextBtn>
+                  <div style={{ marginTop: 14 }}>
+                    <button className="text-link" style={{ textDecoration: "underline", color: "var(--fg-1)" }} onClick={reset}>Register another Product</button>
+                  </div>
+                  <div className="pill" style={{ marginTop: 14 }}><IconCheck size={13} strokeWidth={2.5} /> Protection extended</div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <PoweredBy />
+
+          {serialPhotoOpen && <SerialPhotoModal onClose={() => setSerialPhotoOpen(false)} onConfirm={handleSerialPhotoConfirm} />}
+          {ocrOpen         && <OcrModal ocrOutcome={tweaks.ocrOutcome} onClose={() => setOcrOpen(false)} onConfirm={handleOcrConfirm} file={ocrFile} />}
+          {otpOpen         && <OtpModal email={info.email} onClose={() => setOtpOpen(false)} onVerified={() => { setOtpOpen(false); setStep(3); }} />}
+
+          <FormTweaks tweaks={tweaks} setTweak={setTweak} />
+        </div>
+      );
+    }
+
+    function FormTweaks({ tweaks, setTweak }) {
+      const { TweaksPanel, TweakSection, TweakSelect, TweakRadio, TweakColor } = window;
+      return (
+        <TweaksPanel title="Tweaks">
+          <TweakSection label="OCR outcome">
+            <TweakSelect label="Result" value={tweaks.ocrOutcome} onChange={(v) => setTweak("ocrOutcome", v)}
+              options={[
+                { value: "full",    label: "Full match · single product" },
+                { value: "partial", label: "Partial · amber fields" },
+                { value: "multi",   label: "Multiple products" },
+                { value: "nomatch", label: "No product match" },
+                { value: "fail",    label: "OCR failed" },
+              ]} />
+          </TweakSection>
+          <TweakSection label="Serial input">
+            <TweakRadio label="Config" value={tweaks.serialConfig} onChange={(v) => setTweak("serialConfig", v)}
+              options={[{ value: "plain", label: "Plain" }, { value: "barcode", label: "Barcode" }, { value: "photo", label: "Photo" }]} />
+          </TweakSection>
+          <TweakSection label="Brand color">
+            <TweakColor label="--brand" value={tweaks.brandColor} onChange={(v) => setTweak("brandColor", v)}
+              options={["#2437F6", "#16A34A", "#0F172A", "#DC2626", "#7C3AED", "#EA580C"]} />
+          </TweakSection>
+        </TweaksPanel>
+      );
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const [y, m, d] = iso.split("-");
+      return `${parseInt(d)} ${months[parseInt(m)-1]} ${y}`;
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<FormApp />);
+  </script>
+</body>
+</html>
